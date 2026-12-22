@@ -2680,12 +2680,12 @@ async function openLink(h) {
     if (!r || now() - r.t > DAY) { if (r) dropLink(id); return bad('Il a expiré (24 h) ou il a été supprimé. Demandez un nouveau lien.'); }
     const key = await crypto.subtle.importKey('raw', b64d(ks.replace(/-/g, '+').replace(/_/g, '/')), 'AES-GCM', false, ['decrypt']);
     const m = JSON.parse(new TextDecoder().decode(await dec(key, b64d(r.d))));
-    if (!m.items.length) return result(await keep(id, m.name, m.text, []));
+    if (!m.items.length) return result(await keep(id + '-r', m.name, m.text, []));
     const D = dlg(`<h2>${E(m.name)} vous envoie ${plur(m.items.length, 'élément')}</h2><p class="mut">${fsz(size(m.items))}</p>${rows(m.items)}<div class="bar" hidden><i></i></div><div class="row"><button class="btn" data-x>Fermer</button><button class="btn p" data-ok>Recevoir</button></div>`, { lock: true });
     D.onclick = async e => {
       if (e.target.closest('[data-x]')) return D.close();
       const b = e.target.closest('[data-ok]'); if (!b) return; b.disabled = true;
-      try { const g = await fetchAll(m.items, D, key); if (!D.open) return; const rec = await keep(id, m.name, m.text, g); D.close(); result(rec); }
+      try { const g = await fetchAll(m.items, D, key); if (!D.open) return; const rec = await keep(id + '-r', m.name, m.text, g); D.close(); result(rec); }
       catch (x) { toast('Réception impossible : ' + (x.message || 'réessayez'), 4500); b.disabled = false; }
     };
   } catch (e) { bad(e && e.message === 'Failed to fetch' ? 'Pas de connexion au serveur. Vérifiez Internet puis rouvrez le lien.' : 'Le lien est incomplet. Copiez-le en entier.'); }
